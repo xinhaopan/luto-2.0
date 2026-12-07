@@ -53,6 +53,14 @@ long_number_percent = 0.138
 
 land_feed_df = pd.read_csv('../0_original_data/Feed_ratios_BAU.csv')
 feedlots_feed_df = pd.read_excel('../0_original_data/Cattle_feed_parameter.xlsx')
+# Cattle_feed_parameter.xlsx writes three crop groups as 'Summer cereals', 'Winter cereals' and 'Winter oilseeds', while
+# Feed_ratios_BAU.csv and the R demand model write 'Summer Cereals', 'Winter Cereals' and 'Winter Oilseeds'. Matched
+# case-sensitively, the feedlot rations of these groups formed separate rows that the R model dropped, so the feedlot
+# grain never reached the demand. Use the Feed_ratios_BAU spelling (2026-12-07).
+_spread_names = {s.lower(): s for s in land_feed_df['SPREAD'].unique()}
+_unmatched = set(feedlots_feed_df['LUTO2_commodity'].str.lower()) - set(_spread_names)
+assert not _unmatched, f'Crop groups in Cattle_feed_parameter.xlsx with no SPREAD in Feed_ratios_BAU.csv: {_unmatched}'
+feedlots_feed_df['LUTO2_commodity'] = feedlots_feed_df['LUTO2_commodity'].str.lower().map(_spread_names)
 # feedlots_percent_df = pd.read_excel('../0_original_data/Feedlots_percent.xlsx')
 # =========================
 # 4. LAND stage feed demand
